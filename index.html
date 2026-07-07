@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GlobalBridge — 跨境电商出海服务</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@300;400;500;600;700&family=Noto+Sans+SC:wght@300;400;500;700&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+    --base:#1e1e32;
+    --surface:#272742;
+    --surface-2:#2f2f4c;
+    --border:#3a3a58;
+    --gold:#d4a85c;
+    --gold-light:#e8c88a;
+    --gold-glow:rgba(212,168,92,.12);
+    --text:#f5f3ef;
+    --text-muted:#a0a0b8;
+    --text-dim:#6e6e88;
+    --radius:16px;
+    --max-w:1080px;
+}
+html{scroll-behavior:smooth}
+body{font-family:'Inter','Noto Sans SC',sans-serif;background:var(--base);color:var(--text);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+
+/* AMBIENT ORB */
+.orb{position:fixed;pointer-events:none;border-radius:50%;filter:blur(80px);opacity:.35;z-index:0}
+.orb-1{width:500px;height:500px;top:-100px;right:-100px;background:radial-gradient(circle,rgba(212,168,92,.15),transparent 70%)}
+.orb-2{width:400px;height:400px;bottom:20%;left:-100px;background:radial-gradient(circle,rgba(120,100,200,.1),transparent 70%)}
+
+/* NAV */
+nav{position:fixed;top:16px;left:50%;transform:translateX(-50%);z-index:100;width:calc(100% - 48px);max-width:var(--max-w);padding:12px 24px;display:flex;align-items:center;justify-content:space-between;background:rgba(30,30,50,.75);backdrop-filter:blur(20px) saturate(1.4);border-radius:14px;border:1px solid rgba(255,255,255,.05)}
+.logo{font-family:'Space Grotesk',sans-serif;font-size:17px;font-weight:700;color:var(--text)}
+.nav-center{display:flex;gap:28px}
+.nav-center a{color:var(--text-muted);text-decoration:none;font-size:13px;font-weight:500;transition:color .2s}
+.nav-center a:hover{color:var(--text)}
+.nav-right{display:flex;gap:12px;align-items:center}
+.nav-right .login{color:var(--text-muted);text-decoration:none;font-size:13px}
+.nav-cta{padding:8px 20px;border-radius:8px;font-size:13px;font-weight:600;background:linear-gradient(135deg,var(--gold),var(--gold-light));color:var(--base);text-decoration:none;transition:all .3s;box-shadow:0 2px 8px rgba(212,168,92,.2)}
+.nav-cta:hover{box-shadow:0 4px 20px rgba(212,168,92,.4);transform:translateY(-1px)}
+
+/* HERO */
+.hero{padding:160px 48px 60px;text-align:center;position:relative;z-index:1}
+.hero-inner{max-width:700px;margin:0 auto}
+.hero-pill{display:inline-flex;align-items:center;gap:8px;padding:6px 16px;border-radius:24px;font-size:12px;font-weight:500;background:var(--gold-glow);border:1px solid rgba(212,168,92,.2);color:var(--gold);margin-bottom:28px}
+.hero-pill .pulse{width:7px;height:7px;border-radius:50%;background:var(--gold);animation:pulse 2.5s infinite}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(212,168,92,.4)}50%{box-shadow:0 0 0 6px rgba(212,168,92,0)}}
+
+.hero h1{font-family:'Space Grotesk','Noto Sans SC',sans-serif;font-size:60px;font-weight:700;line-height:1.08;letter-spacing:-3px;margin-bottom:24px}
+.hero h1::after{content:'';display:block;width:48px;height:2px;background:linear-gradient(90deg,var(--gold),transparent);margin:20px auto 0;border-radius:2px}
+.hero h1 .shine{background:linear-gradient(135deg,var(--text) 0%,var(--gold-light) 50%,var(--text) 100%);background-size:200% auto;-webkit-background-clip:text;-webkit-text-fill-color:transparent;animation:shimmer 4s linear infinite}
+@keyframes shimmer{to{background-position:-200% center}}
+
+.hero .sub{font-size:17px;color:var(--text-muted);line-height:1.7;margin-bottom:40px}
+.hero-btns{display:flex;gap:14px;justify-content:center;align-items:center}
+.btn-hero{padding:14px 34px;border-radius:12px;font-size:15px;font-weight:600;background:linear-gradient(135deg,var(--gold),var(--gold-light));color:var(--base);text-decoration:none;transition:all .3s;box-shadow:0 4px 20px rgba(212,168,92,.25)}
+.btn-hero:hover{box-shadow:0 8px 32px rgba(212,168,92,.4);transform:translateY(-2px)}
+.btn-ghost{padding:14px 34px;border-radius:12px;font-size:15px;font-weight:500;color:var(--text-muted);text-decoration:none;border:1px solid var(--border);transition:all .2s}
+.btn-ghost:hover{border-color:var(--gold);color:var(--text)}
+
+/* SOCIAL PROOF TICKER */
+.ticker{padding:32px 0;overflow:hidden;border-bottom:1px solid var(--border);position:relative;z-index:1}
+.ticker::before,.ticker::after{content:'';position:absolute;top:0;width:80px;height:100%;z-index:2}
+.ticker::before{left:0;background:linear-gradient(90deg,var(--base),transparent)}
+.ticker::after{right:0;background:linear-gradient(270deg,var(--base),transparent)}
+.ticker-track{display:flex;gap:48px;align-items:center;animation:scroll 30s linear infinite;width:max-content}
+.brand-logo{height:20px;width:auto;color:var(--text-muted);opacity:.4;transition:all .4s}
+.ticker:hover .brand-logo{opacity:.7;color:var(--gold)}
+@keyframes scroll{to{transform:translateX(-50%)}}
+
+/* SECTION */
+.section{padding:96px 48px;max-width:var(--max-w);margin:0 auto;position:relative;z-index:1}
+.eyebrow{font-size:11px;font-weight:600;color:var(--gold);text-transform:uppercase;letter-spacing:2.5px;margin-bottom:10px}
+.sec-title{font-family:'Space Grotesk','Noto Sans SC',sans-serif;font-size:38px;font-weight:700;letter-spacing:-1.5px;margin-bottom:8px}
+.sec-desc{font-size:15px;color:var(--text-muted);margin-bottom:44px;line-height:1.6}
+
+/* BENTO GRID */
+.bento{display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:auto auto;gap:12px}
+.bento-card{padding:30px 26px;border-radius:var(--radius);background:var(--surface);border:1px solid var(--border);transition:all .35s;position:relative;overflow:hidden}
+.bento-card::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,var(--gold),transparent);opacity:0;transition:opacity .35s}
+.bento-card:hover{border-color:rgba(212,168,92,.35);transform:translateY(-3px);box-shadow:0 12px 40px rgba(0,0,0,.2)}
+.bento-card:hover::before{opacity:1}
+.bento-card.wide{grid-column:span 2}
+.bento-card .icon{width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;margin-bottom:18px;background:linear-gradient(135deg,rgba(212,168,92,.12),rgba(212,168,92,.04));color:var(--gold);position:relative}
+.bento-card .icon::before{content:'';position:absolute;inset:-1px;border-radius:50%;background:linear-gradient(135deg,rgba(212,168,92,.4),transparent 60%);-webkit-mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);-webkit-mask-composite:xor;padding:1px}
+.bento-card:hover .icon{background:linear-gradient(135deg,rgba(212,168,92,.2),rgba(212,168,92,.08));box-shadow:0 0 20px rgba(212,168,92,.12)}
+.bento-card h3{font-size:16px;font-weight:700;margin-bottom:4px}
+.bento-card .en{font-size:11px;color:var(--text-dim);margin-bottom:10px;letter-spacing:.3px}
+.bento-card p{font-size:13.5px;color:var(--text-muted);line-height:1.65}
+
+/* STATS */
+.stats-strip{padding:64px 48px;max-width:var(--max-w);margin:0 auto;display:grid;grid-template-columns:repeat(4,1fr);gap:20px;position:relative;z-index:1}
+.stat-box{text-align:center;padding:28px 16px;border-radius:var(--radius);background:var(--surface);border:1px solid var(--border);transition:all .3s}
+.stat-box:hover{border-color:rgba(212,168,92,.3);box-shadow:0 4px 20px rgba(212,168,92,.06)}
+.stat-box .num{font-family:'Space Grotesk',sans-serif;font-size:40px;font-weight:700;color:var(--gold);letter-spacing:-2px}
+.stat-box .lbl{font-size:12px;color:var(--text-muted);margin-top:4px}
+
+/* PROCESS TIMELINE */
+.timeline{display:flex;gap:0;position:relative;margin-top:8px}
+.timeline::before{content:'';position:absolute;top:28px;left:40px;right:40px;height:1px;background:linear-gradient(90deg,var(--border),var(--gold),var(--border))}
+.tl-step{flex:1;text-align:center;position:relative}
+.tl-dot{width:56px;height:56px;border-radius:50%;margin:0 auto 16px;display:flex;align-items:center;justify-content:center;font-family:'Space Grotesk',sans-serif;font-size:18px;font-weight:700;background:var(--surface-2);border:2px solid var(--border);color:var(--gold);transition:all .3s;position:relative;z-index:2}
+.tl-step:hover .tl-dot{border-color:var(--gold);box-shadow:0 0 24px rgba(212,168,92,.2),0 0 0 4px var(--gold-glow);transform:scale(1.1)}
+.tl-step h4{font-size:14px;font-weight:600;margin-bottom:3px}
+.tl-step .en{font-size:11px;color:var(--text-dim)}
+
+/* TESTIMONIALS */
+.t-section{background:var(--surface);border-radius:24px;padding:56px 48px;margin:0 48px;max-width:calc(var(--max-w) - 96px);margin-left:auto;margin-right:auto;position:relative;z-index:1;border:1px solid var(--border);box-shadow:0 20px 60px rgba(0,0,0,.15)}
+.t-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:36px}
+.t-card{padding:24px;border-radius:12px;background:var(--surface-2);border:1px solid var(--border);transition:all .3s}
+.t-card:hover{border-color:rgba(212,168,92,.25)}
+.t-card .tag{font-size:10px;font-weight:600;color:var(--gold);text-transform:uppercase;letter-spacing:1.5px;margin-bottom:10px}
+.t-card .quote{font-size:14px;line-height:1.7;margin-bottom:14px}
+.t-card .who{font-size:12px;color:var(--text-muted)}
+.t-card .who strong{color:var(--text)}
+
+/* CTA */
+.cta{padding:96px 48px;text-align:center;position:relative;z-index:1}
+.cta-box{max-width:480px;margin:0 auto;padding:52px 40px;border-radius:20px;background:var(--surface);border:1px solid var(--border);position:relative;overflow:hidden}
+.cta-box::before{content:'';position:absolute;top:-40%;left:-40%;width:180%;height:180%;background:radial-gradient(ellipse at center,var(--gold-glow),transparent 60%);pointer-events:none}
+.cta-box h2{font-family:'Space Grotesk',sans-serif;font-size:30px;font-weight:700;letter-spacing:-1px;margin-bottom:8px;position:relative}
+.cta-box .sub{font-size:14px;color:var(--text-muted);margin-bottom:28px;position:relative}
+.cta-form{display:flex;flex-direction:column;gap:10px;position:relative}
+.cta-form input{padding:14px 16px;border-radius:10px;border:1px solid var(--border);background:var(--base);color:var(--text);font-size:14px;outline:none;transition:all .2s}
+.cta-form input::placeholder{color:var(--text-dim)}
+.cta-form input:focus{border-color:var(--gold);box-shadow:0 0 0 3px var(--gold-glow)}
+.cta-form button{padding:15px;border-radius:10px;border:none;background:linear-gradient(135deg,var(--gold),var(--gold-light));color:var(--base);font-size:15px;font-weight:700;cursor:pointer;transition:all .3s;letter-spacing:-.2px}
+.cta-form button:hover{box-shadow:0 8px 28px rgba(212,168,92,.35);transform:translateY(-1px)}
+
+/* FOOTER */
+footer{padding:36px 48px;border-top:1px solid var(--border);max-width:var(--max-w);margin:0 auto;display:flex;justify-content:space-between;align-items:center;position:relative;z-index:1}
+footer .copy{font-size:11px;color:var(--text-dim)}
+footer .links{display:flex;gap:20px}
+footer .links a{font-size:12px;color:var(--text-dim);text-decoration:none;transition:color .2s}
+footer .links a:hover{color:var(--text)}
+
+@media(max-width:768px){
+nav{top:8px;width:calc(100% - 24px);padding:10px 16px}
+.nav-center{display:none}
+.hero{padding:110px 20px 40px}.hero h1{font-size:36px;letter-spacing:-1.5px}
+.ticker-track{gap:36px}
+.brand-logo{height:16px}
+.section{padding:64px 20px}
+.bento{grid-template-columns:1fr}.bento-card.wide{grid-column:span 1}
+.stats-strip{grid-template-columns:repeat(2,1fr);padding:48px 20px}
+.timeline{flex-wrap:wrap;gap:16px}.timeline::before{display:none}
+.tl-step{flex-basis:45%}
+.t-section{margin:0 16px;padding:40px 20px}.t-grid{grid-template-columns:1fr}
+.cta{padding:64px 20px}.cta-box{padding:36px 24px}
+footer{flex-direction:column;gap:12px;padding:24px 20px}
+}
+</style>
+</head>
+<body>
+
+<div class="orb orb-1"></div>
+<div class="orb orb-2"></div>
+
+<nav>
+<div class="logo">GlobalBridge</div>
+<div class="nav-center"><a href="#services">服务</a><a href="#process">流程</a><a href="#proof">案例</a></div>
+<div class="nav-right"><a href="#" class="login">Log in</a><a href="#cta" class="nav-cta">免费咨询</a></div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+<div class="hero-inner">
+<div class="hero-pill"><span class="pulse"></span>已服务 200+ 中国品牌出海</div>
+<h1>让中国品牌<br><span class="shine">赢在全球市场</span></h1>
+<div class="sub">一站式跨境电商解决方案——合规、物流、运营、增长，让出海不再复杂。<br>End-to-end cross-border commerce — from compliance to scale.</div>
+<div class="hero-btns">
+<a href="#cta" class="btn-hero">立即咨询 Get Started</a>
+<a href="#services" class="btn-ghost">了解服务 Learn More</a>
+</div>
+</div>
+</section>
+
+<!-- LOGO TICKER -->
+<div class="ticker">
+<div class="ticker-track">
+<svg class="brand-logo" viewBox="0 0 120 24"><text x="0" y="18" font-family="Space Grotesk,sans-serif" font-size="16" font-weight="700" fill="currentColor">roborock</text></svg>
+<svg class="brand-logo" viewBox="0 0 90 24"><text x="0" y="18" font-family="Inter,sans-serif" font-size="15" font-weight="700" fill="currentColor" letter-spacing="-0.5">DREAME</text></svg>
+<svg class="brand-logo" viewBox="0 0 100 24"><text x="0" y="18" font-family="Inter,sans-serif" font-size="14" font-weight="800" fill="currentColor" letter-spacing="1">BLUETTI</text></svg>
+<svg class="brand-logo" viewBox="0 0 100 24"><text x="0" y="18" font-family="Inter,sans-serif" font-size="14" font-weight="600" fill="currentColor" letter-spacing="-0.3">Insta360</text></svg>
+<svg class="brand-logo" viewBox="0 0 90 24"><text x="0" y="18" font-family="Inter,sans-serif" font-size="14" font-weight="800" fill="currentColor" letter-spacing="0.5">TESSAN</text></svg>
+<svg class="brand-logo" viewBox="0 0 60 24"><text x="0" y="18" font-family="Inter,sans-serif" font-size="15" font-weight="700" fill="currentColor">BOYA</text></svg>
+<svg class="brand-logo" viewBox="0 0 55 24"><text x="0" y="18" font-family="Inter,sans-serif" font-size="15" font-weight="800" fill="currentColor">INIU</text></svg>
+<svg class="brand-logo" viewBox="0 0 100 24"><text x="0" y="18" font-family="Inter,sans-serif" font-size="13" font-weight="600" fill="currentColor" letter-spacing="0.8">ECOVACS</text></svg>
+<svg class="brand-logo" viewBox="0 0 90 24"><text x="0" y="18" font-family="Inter,sans-serif" font-size="13" font-weight="700" fill="currentColor" letter-spacing="0.5">NARWAL</text></svg>
+<svg class="brand-logo" viewBox="0 0 90 24"><text x="0" y="18" font-family="Inter,sans-serif" font-size="13" font-weight="700" fill="currentColor" letter-spacing="-0.3">Jackery</text></svg>
+<svg class="brand-logo" viewBox="0 0 120 24"><text x="0" y="18" font-family="Space Grotesk,sans-serif" font-size="16" font-weight="700" fill="currentColor">roborock</text></svg>
+<svg class="brand-logo" viewBox="0 0 90 24"><text x="0" y="18" font-family="Inter,sans-serif" font-size="15" font-weight="700" fill="currentColor" letter-spacing="-0.5">DREAME</text></svg>
+<svg class="brand-logo" viewBox="0 0 100 24"><text x="0" y="18" font-family="Inter,sans-serif" font-size="14" font-weight="800" fill="currentColor" letter-spacing="1">BLUETTI</text></svg>
+<svg class="brand-logo" viewBox="0 0 100 24"><text x="0" y="18" font-family="Inter,sans-serif" font-size="14" font-weight="600" fill="currentColor" letter-spacing="-0.3">Insta360</text></svg>
+<svg class="brand-logo" viewBox="0 0 90 24"><text x="0" y="18" font-family="Inter,sans-serif" font-size="14" font-weight="800" fill="currentColor" letter-spacing="0.5">TESSAN</text></svg>
+<svg class="brand-logo" viewBox="0 0 60 24"><text x="0" y="18" font-family="Inter,sans-serif" font-size="15" font-weight="700" fill="currentColor">BOYA</text></svg>
+<svg class="brand-logo" viewBox="0 0 55 24"><text x="0" y="18" font-family="Inter,sans-serif" font-size="15" font-weight="800" fill="currentColor">INIU</text></svg>
+<svg class="brand-logo" viewBox="0 0 100 24"><text x="0" y="18" font-family="Inter,sans-serif" font-size="13" font-weight="600" fill="currentColor" letter-spacing="0.8">ECOVACS</text></svg>
+<svg class="brand-logo" viewBox="0 0 90 24"><text x="0" y="18" font-family="Inter,sans-serif" font-size="13" font-weight="700" fill="currentColor" letter-spacing="0.5">NARWAL</text></svg>
+<svg class="brand-logo" viewBox="0 0 90 24"><text x="0" y="18" font-family="Inter,sans-serif" font-size="13" font-weight="700" fill="currentColor" letter-spacing="-0.3">Jackery</text></svg>
+</div>
+</div>
+
+<!-- STATS -->
+<div class="stats-strip">
+<div class="stat-box"><div class="num">200+</div><div class="lbl">品牌 Brands</div></div>
+<div class="stat-box"><div class="num">$50M</div><div class="lbl">年度 GMV</div></div>
+<div class="stat-box"><div class="num">50天</div><div class="lbl">认证周期 Cert.</div></div>
+<div class="stat-box"><div class="num">98%</div><div class="lbl">续约率 Retention</div></div>
+</div>
+
+<!-- SERVICES BENTO -->
+<div class="section" id="services">
+<div class="eyebrow">Services</div>
+<div class="sec-title">全链路出海服务</div>
+<div class="sec-desc">Full-stack solutions for brands going global</div>
+<div class="bento">
+<div class="bento-card wide"><div class="icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="3" stroke="url(#g1)" stroke-width="1.5"/><path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83" stroke="url(#g1)" stroke-width="1.5" stroke-linecap="round"/><defs><linearGradient id="g1" x1="0" y1="0" x2="24" y2="24"><stop stop-color="#e8c88a"/><stop offset="1" stop-color="#d4a85c"/></linearGradient></defs></svg></div><h3>市场洞察与选品</h3><div class="en">Market Intelligence & Product Selection</div><p>基于大数据分析目标市场趋势、竞争格局和消费者需求，制定精准的选品与定价策略，锁定高潜力赛道。</p></div>
+<div class="bento-card"><div class="icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M12 2L3 7v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V7l-9-5z" stroke="url(#g2)" stroke-width="1.5" stroke-linejoin="round"/><path d="M9 12l2 2 4-4" stroke="url(#g2)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><defs><linearGradient id="g2" x1="3" y1="2" x2="21" y2="20"><stop stop-color="#e8c88a"/><stop offset="1" stop-color="#d4a85c"/></linearGradient></defs></svg></div><h3>合规与认证</h3><div class="en">Compliance</div><p>BIS/CE/FCC 最快50天完成，无需当地实体注册。</p></div>
+<div class="bento-card"><div class="icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M12 2L2 7l10 5 10-5-10-5z" stroke="url(#g3)" stroke-width="1.5" stroke-linejoin="round"/><path d="M2 17l10 5 10-5" stroke="url(#g3)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M2 12l10 5 10-5" stroke="url(#g3)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><defs><linearGradient id="g3" x1="2" y1="2" x2="22" y2="22"><stop stop-color="#e8c88a"/><stop offset="1" stop-color="#d4a85c"/></linearGradient></defs></svg></div><h3>供应链物流</h3><div class="en">Logistics</div><p>FBA/海外仓网络，30天从工厂到消费者。</p></div>
+<div class="bento-card wide"><div class="icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M2 12h4l3 9 6-18 3 9h4" stroke="url(#g4)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><defs><linearGradient id="g4" x1="2" y1="12" x2="22" y2="12"><stop stop-color="#e8c88a"/><stop offset="1" stop-color="#d4a85c"/></linearGradient></defs></svg></div><h3>运营与增长</h3><div class="en">Operations & Growth Engine</div><p>从 Listing 优化到广告投放，从 Review 管理到库存动态调整——数据驱动的精细化运营让每一分投入都有回报。</p></div>
+<div class="bento-card"><div class="icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="10" stroke="url(#g5)" stroke-width="1.5"/><path d="M2 12h20" stroke="url(#g5)" stroke-width="1.5"/><path d="M12 2c2.5 2.5 4 5.5 4 10s-1.5 7.5-4 10c-2.5-2.5-4-5.5-4-10s1.5-7.5 4-10z" stroke="url(#g5)" stroke-width="1.5"/><defs><linearGradient id="g5" x1="2" y1="2" x2="22" y2="22"><stop stop-color="#e8c88a"/><stop offset="1" stop-color="#d4a85c"/></linearGradient></defs></svg></div><h3>多平台布局</h3><div class="en">Multi-Platform</div><p>Amazon · Shopee · TikTok Shop 协同联动。</p></div>
+<div class="bento-card"><div class="icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M12 2l2.4 7.4H22l-6 4.6 2.3 7L12 16.4 5.7 21l2.3-7L2 9.4h7.6L12 2z" stroke="url(#g6)" stroke-width="1.5" stroke-linejoin="round"/><defs><linearGradient id="g6" x1="2" y1="2" x2="22" y2="21"><stop stop-color="#e8c88a"/><stop offset="1" stop-color="#d4a85c"/></linearGradient></defs></svg></div><h3>品牌全球化</h3><div class="en">Global Branding</div><p>品牌定位升级、海外社媒、KOL 合作。</p></div>
+</div>
+</div>
+
+<!-- PROCESS -->
+<div class="section" id="process">
+<div class="eyebrow">Process</div>
+<div class="sec-title">合作流程</div>
+<div class="sec-desc">4 steps to your global presence</div>
+<div class="timeline">
+<div class="tl-step"><div class="tl-dot">1</div><h4>需求诊断</h4><div class="en">Discovery</div></div>
+<div class="tl-step"><div class="tl-dot">2</div><h4>方案定制</h4><div class="en">Strategy</div></div>
+<div class="tl-step"><div class="tl-dot">3</div><h4>快速落地</h4><div class="en">Execution</div></div>
+<div class="tl-step"><div class="tl-dot">4</div><h4>持续增长</h4><div class="en">Scale</div></div>
+</div>
+</div>
+
+<!-- TESTIMONIALS -->
+<div class="t-section" id="proof">
+<div class="eyebrow">Testimonials</div>
+<div class="sec-title">客户怎么说</div>
+<div class="t-grid">
+<div class="t-card"><div class="tag">Smart Home</div><div class="quote">"从零到月销 $200K，只用了6个月。对印度市场的深度远超预期。"</div><div class="who"><strong>张总</strong> · CEO</div></div>
+<div class="t-card"><div class="tag">Electronics</div><div class="quote">"BIS 认证50天搞定，原预计12个月。省下的时间就是竞争优势。"</div><div class="who"><strong>李经理</strong> · 海外总监</div></div>
+<div class="t-card"><div class="tag">Beauty</div><div class="quote">"Amazon + TikTok Shop 联动让品牌声量快速起量，策略精准有效。"</div><div class="who"><strong>王总监</strong> · 出海负责人</div></div>
+</div>
+</div>
+
+<!-- CTA -->
+<section class="cta" id="cta">
+<div class="cta-box">
+<h2>开启出海之旅</h2>
+<div class="sub">留下联系方式，24h 内出海顾问与你对接<br>We'll reach out within 24 hours</div>
+<div class="cta-form">
+<input placeholder="品牌名称 Brand Name">
+<input placeholder="微信 / Email / 手机号">
+<button>提交咨询 Submit →</button>
+</div>
+</div>
+</section>
+
+<footer>
+<div class="copy">© 2026 GlobalBridge. All rights reserved.</div>
+<div class="links"><a href="#services">Services</a><a href="#process">Process</a><a href="#proof">Cases</a><a href="#cta">Contact</a></div>
+</footer>
+
+<script>
+// Tab switching
+document.querySelectorAll('.tab-btn').forEach((btn,i)=>{
+btn.addEventListener('click',()=>{
+document.querySelectorAll('.tab-btn').forEach((b,n)=>b.classList.toggle('active',n===i));
+document.querySelectorAll('.tab-content').forEach((c,n)=>c.classList.toggle('active',n===i));
+});
+});
+
+// Scroll reveal with staggered delay
+const observer=new IntersectionObserver((entries)=>{
+entries.forEach(entry=>{
+if(entry.isIntersecting){entry.target.classList.add('revealed');observer.unobserve(entry.target);}
+});
+},{threshold:.12});
+document.querySelectorAll('.bento-card,.stat-box,.t-card,.tl-step,.cta-box').forEach((el,i)=>{
+el.style.transitionDelay=`${i%6*.07}s`;
+el.classList.add('reveal-item');
+observer.observe(el);
+});
+
+// Parallax orbs follow cursor
+document.addEventListener('mousemove',(e)=>{
+const x=(e.clientX/window.innerWidth-.5)*30;
+const y=(e.clientY/window.innerHeight-.5)*30;
+document.querySelector('.orb-1').style.transform=`translate(${x}px,${y}px)`;
+document.querySelector('.orb-2').style.transform=`translate(${-x*0.7}px,${-y*0.7}px)`;
+});
+
+// Magnetic button effect
+document.querySelectorAll('.btn-hero,.nav-cta,.btn-ghost').forEach(btn=>{
+btn.addEventListener('mousemove',(e)=>{
+const rect=btn.getBoundingClientRect();
+const x=e.clientX-rect.left-rect.width/2;
+const y=e.clientY-rect.top-rect.height/2;
+btn.style.transform=`translate(${x*.12}px,${y*.12}px)`;
+});
+btn.addEventListener('mouseleave',()=>{btn.style.transform='';});
+});
+
+// Stat counter animation
+function animateValue(el,start,end,suffix,duration){
+let startTime=null;
+function step(timestamp){
+if(!startTime)startTime=timestamp;
+const progress=Math.min((timestamp-startTime)/duration,1);
+const eased=1-Math.pow(1-progress,3);
+el.textContent=Math.floor(eased*(end-start)+start)+suffix;
+if(progress<1)requestAnimationFrame(step);
+}
+requestAnimationFrame(step);
+}
+const statObs=new IntersectionObserver((entries)=>{
+entries.forEach(entry=>{
+if(entry.isIntersecting){
+const el=entry.target;const t=el.dataset.target;const s=el.dataset.suffix||'';
+animateValue(el,0,parseInt(t),s,1200);
+statObs.unobserve(el);
+}
+});
+},{threshold:.5});
+document.querySelectorAll('.stat-box .num').forEach(el=>{
+const text=el.textContent;
+if(text.includes('200')){el.dataset.target='200';el.dataset.suffix='+';el.textContent='0';}
+else if(text.includes('$50')){el.dataset.target='50';el.dataset.suffix='M';el.textContent='$0';}
+else if(text.includes('50天')){el.dataset.target='50';el.dataset.suffix='天';el.textContent='0';}
+else if(text.includes('98')){el.dataset.target='98';el.dataset.suffix='%';el.textContent='0';}
+statObs.observe(el);
+});
+
+// Card 3D tilt on hover
+document.querySelectorAll('.bento-card').forEach(card=>{
+card.addEventListener('mousemove',(e)=>{
+const rect=card.getBoundingClientRect();
+const x=(e.clientX-rect.left)/rect.width-.5;
+const y=(e.clientY-rect.top)/rect.height-.5;
+card.style.transform=`translateY(-4px) perspective(800px) rotateX(${-y*4}deg) rotateY(${x*4}deg)`;
+});
+card.addEventListener('mouseleave',()=>{card.style.transform='';});
+});
+</script>
+
+<style>
+.reveal-item{opacity:0;transform:translateY(28px);transition:opacity .7s cubic-bezier(.25,.8,.25,1),transform .7s cubic-bezier(.25,.8,.25,1)}
+.reveal-item.revealed{opacity:1;transform:translateY(0)}
+.bento-card{transition:all .4s cubic-bezier(.25,.8,.25,1);will-change:transform}
+.btn-hero{position:relative;overflow:hidden;transition:all .3s cubic-bezier(.25,.8,.25,1)}
+.btn-hero::after{content:'';position:absolute;top:0;left:-100%;width:60%;height:100%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.15),transparent);transition:none}
+.btn-hero:hover::after{left:100%;transition:left .6s ease}
+.btn-ghost{transition:all .3s cubic-bezier(.25,.8,.25,1)}
+.orb{transition:transform .3s ease-out}
+.brand-logo{transition:opacity .4s,color .4s}
+</style>
+</body>
+</html>
